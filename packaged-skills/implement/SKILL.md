@@ -108,7 +108,7 @@ task's risk forecast. **The agent never picks or argues down its own tier.**
 
 ### c) Review scaled by tier — fresh context
 
-Tier 1 or 2: first call `npx --yes git+https://github.com/MarioSQuilantan/harness-factory.git review ledger round <slug>/<task>` — before **every**
+Tier 1 or 2: first call `npx --yes git+https://github.com/MarioSQuilantan/harness-factory.git review ledger round <slug>/<task>` — before **every ordinary**
 review of the task, this first one included. Round 1 is the task's first review, not its first fix.
 
 | Tier | Review |

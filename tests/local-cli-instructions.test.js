@@ -5,8 +5,13 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { applyInstall } from '../scripts/install-apply.js';
 import { writeLocalSkill } from './helpers/local-skill-fixture.js';
+import { HF_RUN } from '../scripts/lib/public-cli.js';
+import { installedCli, cliInstructions } from '../scripts/lib/cli-invocation.js';
+import { reconcileCommands, resolveCommands } from '../targets/commands.js';
 
 const text = (root, p) => readFileSync(join(root, p), 'utf8');
+const HF_PIN = `${HF_RUN}@<catalogVersion>`;
+
 test('installed CLI is preferred in operational instructions; version pins and user permissions survive', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-local-cli-'));
   const bin = join(root, 'bin'); mkdirSync(bin);
@@ -19,23 +24,20 @@ test('installed CLI is preferred in operational instructions; version pins and u
   mkdirSync(join(root, '.claude'));
   const permissions = { allow: ['Bash(git status)'], ask: ['Bash(rsc purge)'] };
   writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ permissions }));
-  writeLocalSkill(root, 'implement', '`npx @ericrisco/rsc risk`\n');
-  writeLocalSkill(root, 'suggest', 'npx @ericrisco/rsc@<catalogVersion> consult\n');
+  writeLocalSkill(root, 'implement', `\`${HF_RUN} risk\`\n`);
+  writeLocalSkill(root, 'suggest', `${HF_PIN} consult\n`);
   const options = { cwd: root, target: 'claude', skillIds: ['suggest', 'implement'], policy: { baseAgents: false, memory: false, codeHooks: false } };
   await applyInstall(options);
   assert.match(text(root, '.rsc/skills/implement/SKILL.md'), /`rsc risk/);
-  assert.doesNotMatch(text(root, '.rsc/skills/implement/SKILL.md'), /npx @ericrisco\/rsc risk/);
-  assert.match(text(root, '.rsc/skills/suggest/SKILL.md'), /npx @ericrisco\/rsc@<catalogVersion/);
+  assert.doesNotMatch(text(root, '.rsc/skills/implement/SKILL.md'), new RegExp(HF_RUN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' risk'));
+  assert.match(text(root, '.rsc/skills/suggest/SKILL.md'), new RegExp(HF_PIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.deepEqual(JSON.parse(text(root, '.claude/settings.json')).permissions, permissions);
   // Same-version sync notices the CLI disappeared and restores the runnable fallback.
   rmSync(exe);
   await applyInstall(options);
-  assert.match(text(root, '.rsc/skills/implement/SKILL.md'), /npx @ericrisco\/rsc risk/);
+  assert.match(text(root, '.rsc/skills/implement/SKILL.md'), new RegExp(HF_RUN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' risk'));
   assert.deepEqual(JSON.parse(text(root, '.claude/settings.json')).permissions, permissions);
 });
-
-import { installedCli, cliInstructions } from '../scripts/lib/cli-invocation.js';
-import { reconcileCommands, resolveCommands } from '../targets/commands.js';
 
 test('discovery ignores relative PATH entries and non-executable files; never runs the candidate', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-cli-discovery-'));
@@ -50,10 +52,25 @@ test('discovery ignores relative PATH entries and non-executable files; never ru
   assert.equal(installedCli({ env: { PATH: root }, platform: 'win32' }), true);
 });
 
-test('rewriting leaves version pins, other packages and fallback instructions exact', () => {
-  const source = '`npx @ericrisco/rsc risk`\nnpx -y @ericrisco/rsc doctor\nnpx @ericrisco/rsc@4.1.1 sync\nnpx @ericrisco/rsc@latest upgrade\nnpx @other/rsc risk';
+test('rewriting prefers the installed CLI and leaves git pins and other packages exact', () => {
+  const source = [
+    `\`${HF_RUN} risk\``,
+    `${HF_RUN} doctor`,
+    `${HF_RUN}@4.1.1 sync`,
+    `${HF_RUN}@latest upgrade`,
+    'npx @other/rsc risk',
+  ].join('\n');
   assert.equal(cliInstructions(source, false), source);
-  assert.equal(cliInstructions(source, true), '`rsc risk`\nrsc doctor\nnpx @ericrisco/rsc@4.1.1 sync\nnpx @ericrisco/rsc@latest upgrade\nnpx @other/rsc risk');
+  assert.equal(
+    cliInstructions(source, true),
+    [
+      '`rsc risk`',
+      'rsc doctor',
+      `${HF_RUN}@4.1.1 sync`,
+      `${HF_RUN}@latest upgrade`,
+      'npx @other/rsc risk',
+    ].join('\n'),
+  );
 });
 
 test('slash commands use the installed CLI and keep user command collisions', (t) => {
@@ -67,7 +84,7 @@ test('slash commands use the installed CLI and keep user command collisions', (t
   const result = reconcileCommands('claude', root, [], commands);
   assert.ok(result.written.length);
   const bodies = result.written.map((p) => readFileSync(p, 'utf8')).join('\n');
-  assert.doesNotMatch(bodies, /npx @ericrisco\/rsc memory/);
+  assert.doesNotMatch(bodies, /npx --yes git\+https:\/\/github\.com\/MarioSQuilantan\/harness-factory\.git memory/);
   assert.match(bodies, /rsc memory/);
   const custom = result.written[0]; writeFileSync(custom, 'My command');
   reconcileCommands('claude', root, [], commands);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc Branch guard (claude). Wired by targets/claude.js onto PreToolUse (matcher Bash) as
+// rsc Branch guard (claude). Wired by targets/claude.js onto PreToolUse (matcher Bash|PowerShell) as
 // `node ...`, like ship-guard. argv[2] = project root · stdin = PreToolUse hook JSON.
 //
 // Two rules from team-safe-default, each the deterministic floor of something the skills decide:
@@ -317,7 +317,7 @@ if (isMain(import.meta.url)) {
   if (!existsSync(join(root, '.git'))) allow();
   let input = {};
   try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { allow(); }
-  if ((input.tool_name || input.toolName) !== 'Bash') allow();
+  if (!['Bash', 'PowerShell'].includes(input.tool_name || input.toolName)) allow();
   const command = input.tool_input?.command || input.toolInput?.command || '';
   const reason = await evaluate({ root, command, cwd: input.cwd || root, sessionId: input.session_id });
   if (reason) deny(reason);

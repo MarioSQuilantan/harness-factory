@@ -15,9 +15,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Update check: compare the installed version (.rsc/.version, written at install)
-// against the latest published on npm, and nudge the agent to offer an update.
-// Fail-silent (offline / missing baseline / parse error → nothing). Disable with
-// RSC_NO_UPDATE_CHECK=1. RSC_LATEST overrides the npm lookup (tests / mirrors).
+// against package.json on the harness-factory default branch, and nudge the agent
+// to offer an update. Fail-silent (offline / missing baseline / parse error → nothing).
+// Disable with RSC_NO_UPDATE_CHECK=1. RSC_LATEST overrides the lookup (tests / mirrors).
 function isNewer(a, b) {
   const pa = String(a).split('.').map(Number);
   const pb = String(b).split('.').map(Number);
@@ -34,8 +34,8 @@ function isNewer(a, b) {
 // every turn updates the moment they are told that is what the update fixes (`suggest` §3: say what
 // is wrong as a symptom, not as a cause).
 //
-// The symptoms travel for free: the registry's `/latest` document is the published package.json, so
-// its `rscFixes` field — `{ fixedIn, symptom }` — arrives in the response this check already makes.
+// The symptoms travel for free: the remote package.json may carry `rscFixes` —
+// `{ fixedIn, symptom }` — in the same response this check already makes.
 // It is text a model will read, so every entry is reduced to one short plain line or dropped.
 const SEMVER_ONLY = /^\d+\.\d+\.\d+$/;
 function fixesSince(list, installed, latest) {
@@ -129,8 +129,12 @@ ACTION: tell the user in one line. Files of the harness may show as changed in g
     else {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 1500);
-      const res = await fetch('https://registry.npmjs.org/@ericrisco%2frsc/latest', { signal: ctrl.signal });
+      const res = await fetch(
+        'https://raw.githubusercontent.com/MarioSQuilantan/harness-factory/main/package.json',
+        { signal: ctrl.signal },
+      );
       clearTimeout(timer);
+      if (!res.ok) throw new Error(`latest package.json HTTP ${res.status}`);
       doc = await res.json();
     }
     const latest = doc?.version;

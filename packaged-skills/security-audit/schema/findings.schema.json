@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/ericrisco/rsc/skills/security-audit/schema/findings.schema.json",
+  "$id": "https://github.com/MarioSQuilantan/harness-factory/packaged-skills/security-audit/schema/findings.schema.json",
   "title": "security-audit findings.json",
   "description": "Contract of <project>/02-DOCS/security/audit-<YYYY-MM-DD>/findings.json. Documentation only: scripts/validate-findings.mjs enforces these rules by hand (no ajv) and adds the disk checks a schema cannot express — cited files and lines exist under project_root, evidence files exist non-empty under evidence/ or fixes/ of the audit dir, no '..'/absolute/symlink escapes, coverage cross-references resolve, 'complete' runs reviewed something and left nothing unreviewed, tool_path is a real 01-TOOLS/security/<platform>/ dir with a README.md and a check, no likely live secret in any key or string of findings.json nor in any file of the audit dir (report.html and scratch/ excepted; symlinks refused; files over 2 MB refused), findings.json <= 5 MB, cited project files <= 5 MB, nesting <= 32.",
   "type": "object",

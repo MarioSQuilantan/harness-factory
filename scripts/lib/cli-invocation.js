@@ -2,6 +2,11 @@ import { accessSync, constants, statSync, readFileSync, writeFileSync, readdirSy
 import { join, isAbsolute } from 'node:path';
 import { HF_RUN } from './public-cli.js';
 
+const HF_RUN_RE = new RegExp(
+  HF_RUN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[ \\t`\\n]|$)',
+  'g',
+);
+
 // Inspect PATH, never execute a candidate just to discover it. Ignore relative PATH
 // entries: a checked-out executable is not evidence of an installed CLI.
 export function installedCli({ env = process.env, platform = process.platform } = {}) {
@@ -25,11 +30,9 @@ export function installedCli({ env = process.env, platform = process.platform } 
 }
 
 export function cliInstructions(text, local = installedCli()) {
-  // Explicit versions (including @latest) are deliberate choices, never rewritten.
+  // Explicit git refs / pins (…harness-factory.git@<ref>) stay pinned; only the bare HF_RUN form rewrites.
   if (!local) return text;
-  return text
-    .replaceAll(HF_RUN, 'rsc')
-    .replace(/\bnpx[ \t]+(?:-y[ \t]+)?@ericrisco\/rsc(?=[ \t`\n]|$)/g, 'rsc');
+  return text.replace(HF_RUN_RE, 'rsc');
 }
 
 export function materializeCliInstructions(dir, local) {
@@ -40,7 +43,7 @@ export function materializeCliInstructions(dir, local) {
       const before = readFileSync(file, 'utf8');
       let after = cliInstructions(before, local);
       if (local && entry.name === 'SKILL.md' && /\nname: suggest\n/.test(before)) {
-        after += '\n**Installed CLI.** Use `rsc` when it is on PATH. Otherwise run `npx --yes git+https://github.com/MarioSQuilantan/harness-factory.git`. Explicit package versions stay pinned. This does not grant execution permissions.\n';
+        after += `\n**Installed CLI.** Use \`rsc\` when it is on PATH. Otherwise run \`${HF_RUN}\`. Explicit package versions stay pinned. This does not grant execution permissions.\n`;
       }
       if (after !== before) writeFileSync(file, after);
     }

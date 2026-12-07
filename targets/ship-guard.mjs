@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// rsc Ship guard (claude). Wired by targets/claude.js onto PreToolUse (matcher Bash)
+// rsc Ship guard (claude). Wired by targets/claude.js onto PreToolUse (matcher Bash|PowerShell)
 // as `node ...` so it runs on every platform including Windows.
 //   argv[2] = absolute project root   stdin = PreToolUse hook JSON
 //
 // Enforces the "close the feature before you leave it" rule at the one deterministic
-// moment it matters: when a Bash command tries to switch to the trunk (main/master)
+// moment it matters: when a Bash/PowerShell command tries to switch to the trunk (main/master)
 // or merge into it. A merge run ON the feature branch (`git merge origin/main`) brings
 // the trunk in — it leaves nothing behind, so it is not judged (team simulation D10);
 // a merge counts only where it lands on a trunk checkout (`git -C ../main merge feat`).
@@ -43,10 +43,10 @@ function deny(reason) {
 // different feature that happens to share the hook. The sello has its own switch.)
 if (!existsSync(join(root, '.git'))) allow();
 
-// Read the tool call. Only Bash commands can move branches.
+// Read the tool call. Only Bash/PowerShell commands can move branches.
 let input = {};
 try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { allow(); }
-if ((input.tool_name || input.toolName) !== 'Bash') allow();
+if (!['Bash', 'PowerShell'].includes(input.tool_name || input.toolName)) allow();
 const command = input.tool_input?.command || input.toolInput?.command || '';
 if (typeof command !== 'string' || !command) allow();
 

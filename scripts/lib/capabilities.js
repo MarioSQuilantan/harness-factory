@@ -184,7 +184,7 @@ export function capabilities({ target, home, cwd = process.cwd(), full = false }
 // PRIVACY: `procedure` is the assistant's own description of what it observed doing.
 // The user's literal request must never be passed here. This function enforces SHAPE
 // ONLY — it cannot tell a description from a paraphrase, and it does not pretend to.
-// The rule lives in skills/skill-scout/SKILL.md, where it is held by whoever writes.
+// The rule lives in packaged-skills/ (and any project skill that owns the gap log), where it is held by whoever writes.
 
 // `proposed-capability` added 2026-08-18: none of the original five could express "this needs an
 // executable capability, not a skill", which is the majority of what the repetition detector actually
