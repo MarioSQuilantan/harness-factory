@@ -15,45 +15,37 @@ HF="npx --yes git+https://github.com/MarioSQuilantan/harness-factory.git"
 Paste this into the chat of the agent that has a terminal:
 
 ```
-Install https://github.com/MarioSQuilantan/harness-factory in this project.
-Do not run the install interview in chat (no bullet lists of choices).
-Open a project terminal and run interactive onboard so I can pick with arrow keys.
+Install this repository https://github.com/MarioSQuilantan/harness-factory in this project.
 ```
 
 ## Install interview
 
-When that prompt is used, **do not interview in chat**. Chat cannot reliably show clickable selectors here. Do **not** paste language/tool/scope choices as markdown bullets, numbered lists, or plain text options.
+When that prompt is used, read this section before any install command. Run the interview **in this chat**.
 
-**Do this instead:**
+**How to ask (required).** For every fixed-choice question below, use the interactive **`AskQuestion`** UI so the person can click an option. Do **not** paste the choices as a markdown bullet list, numbered list, or plain chat text — that hides the selectors. Show **one `AskQuestion` per turn** (one question per screen). Do not batch several questions in one form. After they answer, wait for Next / the next turn, then ask the following question. Mark the preferred option **Recommended** (or put `(Recommended)` in its label). A recommendation is not an answer: do not run onboard until they pick or confirm each one. If `AskQuestion` is unavailable, ask the same single question in one short prose line and wait for their reply — still never invent a fake clickable list.
 
-1. Tell the person, in one short line, that the menus are in the terminal (↑↓ + Enter).
-2. From the project root, print these commands for them to run in **their** terminal (a real TTY — not the agent's non-interactive shell):
+1. First question, single choice: "Which language do you speak?" English, Spanish, Portuguese, French, or another they type. **Recommended:** the language of this chat. Ask every later question, and write every reply, in the language they choose.
+2. How should instructions be written: technical, with analogies, or a mix? → `technical` | `non-technical` | `mixed`. **Recommended:** `mixed`.
+3. What are you building? App or web | operations | research | content | mixed. → `software` | `operations` | `research` | `content` | `mixed`. **Recommended:** `software` when the repo is an app; otherwise the closest match, still shown as a choice.
+4. If it is software or mixed: small, growing, or complex? → `small` | `growing` | `complex`. **Recommended:** `small` for a new or single-purpose app.
+5. If it is software or mixed: straight to main, or branches and PRs? → `main` | `branches`. **Recommended:** `main`.
+6. In one sentence, what is this project for? **Recommended:** one sentence drafted from the project, shown for them to accept or replace. Copy the sentence they confirm exactly. Both onboard steps use that same sentence. (Freeform is fine here; you may still offer the draft as a selectable option plus "I'll type another".)
+7. Emoji in replies, commits, and harness messages? Yes or no. → `on` | `off`. **Recommended:** Yes, unless this project already has emoji off.
+8. Multi-select via `AskQuestion`, not one letter: "Which tools do you use to code here? Select every one you use." Cursor, Claude Code, Codex, Copilot, Gemini, OpenCode, Junie, Kiro, Windsurf, Cline, Roo Code, Continue, Antigravity, Zed, Amp, DeepSeek, Pi, Jules, Aider. **Recommended:** the app this chat is running in, pre-checked; they may add others. Map the chosen ones to `--target` separated by commas (`cursor,claude`).
+
+Summarize the answers in 3 lines and wait for a yes (preferably another `AskQuestion`: Yes / Adjust something). Then, from the project root, with Node >= 22.6:
 
 ```bash
 HF="npx --yes git+https://github.com/MarioSQuilantan/harness-factory.git"
 $HF catalog refresh
-$HF onboard
-```
-
-3. Wait until `onboard` finishes and they accept the plan (interactive `onboard` asks language, tone, kind, scope, workflow, goal, emoji, and tools with arrow-key menus; recommended options are marked).
-4. Then continue from the project root:
-
-```bash
+$HF onboard --technical-level <…> --project-kind <…> --goal "<same sentence>" --emoji <on|off> --target <id,id> [--software-scope <…> --workflow <…>]
+# copy "Plan id:", then repeat the same command with --accept-plan <id>
 $HF catalog suggest
 # Ask which skills to install and wait for the answer before the next command.
 # Accepted ids: $HF catalog add <id> --install
 # None: $HF catalog add --skip
 $HF install && $HF sync && $HF doctor
 ```
-
-**Only if** they already answered every onboard field in chat *and* you will pass them as flags (no re-asking as fake lists), you may run non-interactive onboard:
-
-```bash
-$HF onboard --technical-level <…> --project-kind <…> --goal "<same sentence>" --emoji <on|off> --target <id,id> [--software-scope <…> --workflow <…>]
-# copy "Plan id:", then repeat with --accept-plan <id>
-```
-
-Optional: if the **`AskQuestion`** tool is actually available in this chat, you may use it for fixed choices (one question per turn, mark **Recommended**). Never invent a bullet list as a substitute.
 
 Install a catalog skill only after the person accepts it. Do not install a flagged skill. Say that autoskills is CC-BY-NC. Do not run `install` before that answer. `install` opens the status page once, after the skills are in place. `healthy` with `Onboarding readiness: pending` means the install is done. Do not say "done" if health is unhealthy or readiness is incomplete.
 

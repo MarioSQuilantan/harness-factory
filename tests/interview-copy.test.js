@@ -7,16 +7,15 @@ import {
   draftGoal, interviewCopy, recommendedLanguage, recommendedProjectKind,
 } from '../scripts/lib/interview-copy.js';
 
-test('README install interview prefers terminal onboard over chat bullet lists', () => {
+test('README install interview is chat-based via AskQuestion', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-  const prompt = readme.slice(readme.indexOf('## Install prompt'), readme.indexOf('## Install interview'));
   const section = readme.slice(readme.indexOf('## Install interview'), readme.indexOf('## Status'));
-  assert.match(prompt, /Do not run the install interview in chat/);
-  assert.match(section, /do not interview in chat/i);
-  assert.match(section, /\$HF onboard/);
-  assert.match(section, /arrow-key|↑↓/);
-  assert.match(section, /not the agent's non-interactive shell/);
-  assert.doesNotMatch(section, /Show \*\*one question per screen\*\*/);
+  assert.match(section, /Run the interview \*\*in this chat\*\*/);
+  assert.match(section, /AskQuestion/);
+  assert.match(section, /Do \*\*not\*\* paste the choices as a markdown bullet list/);
+  assert.match(section, /one `AskQuestion` per turn/);
+  assert.doesNotMatch(section, /do not interview in chat/i);
+  assert.doesNotMatch(section, /arrow-key|↑↓/);
 });
 
 test('terminal interview recommends the locale language', () => {
