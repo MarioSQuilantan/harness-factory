@@ -1,11 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
   draftGoal, interviewCopy, recommendedLanguage, recommendedProjectKind,
 } from '../scripts/lib/interview-copy.js';
+
+test('README install interview requires AskQuestion clickable options', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const section = readme.slice(readme.indexOf('## Install interview'), readme.indexOf('## Status'));
+  assert.match(section, /AskQuestion/);
+  assert.match(section, /Do \*\*not\*\* paste the choices as a markdown bullet list/);
+  assert.match(section, /one `AskQuestion` per turn/);
+});
 
 test('terminal interview recommends the locale language', () => {
   assert.equal(recommendedLanguage({ LANG: 'es_MX.UTF-8' }), 'es');

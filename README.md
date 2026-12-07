@@ -20,18 +20,20 @@ Install this repository https://github.com/MarioSQuilantan/harness-factory in th
 
 ## Install interview
 
-When that prompt is used, read this section before any install command. Show **one question per screen**. Do not group questions in one form. After the person answers, wait until they press Next, then show the next question. Every question must include one option marked **Recommended**. A recommendation is not an answer: do not run onboard until they pick or confirm each one.
+When that prompt is used, read this section before any install command.
+
+**How to ask (required).** For every fixed-choice question below, use the interactive **`AskQuestion`** UI so the person can click an option. Do **not** paste the choices as a markdown bullet list, numbered list, or plain chat text — that hides the selectors. Show **one `AskQuestion` per turn** (one question per screen). Do not batch several questions in one form. After they answer, wait for Next / the next turn, then ask the following question. Mark the preferred option **Recommended** (or put `(Recommended)` in its label). A recommendation is not an answer: do not run onboard until they pick or confirm each one. If `AskQuestion` is unavailable, say so once and either run `$HF onboard` in a real terminal (arrow-key menus) or ask the same single question in one short prose line without listing fake clickable options.
 
 1. First question, single choice: "Which language do you speak?" English, Spanish, Portuguese, French, or another they type. **Recommended:** the language of this chat. Ask every later question, and write every reply, in the language they choose.
 2. How should instructions be written: technical, with analogies, or a mix? → `technical` | `non-technical` | `mixed`. **Recommended:** `mixed`.
 3. What are you building? App or web | operations | research | content | mixed. → `software` | `operations` | `research` | `content` | `mixed`. **Recommended:** `software` when the repo is an app; otherwise the closest match, still shown as a choice.
 4. If it is software or mixed: small, growing, or complex? → `small` | `growing` | `complex`. **Recommended:** `small` for a new or single-purpose app.
 5. If it is software or mixed: straight to main, or branches and PRs? → `main` | `branches`. **Recommended:** `main`.
-6. In one sentence, what is this project for? **Recommended:** one sentence drafted from the project, shown for them to accept or replace. Copy the sentence they confirm exactly. Both onboard steps use that same sentence.
+6. In one sentence, what is this project for? **Recommended:** one sentence drafted from the project, shown for them to accept or replace. Copy the sentence they confirm exactly. Both onboard steps use that same sentence. (Freeform is fine here; you may still offer the draft as a selectable option plus "I'll type another".)
 7. Emoji in replies, commits, and harness messages? Yes or no. → `on` | `off`. **Recommended:** Yes, unless this project already has emoji off.
-8. Multi-select, not one letter: "Which tools do you use to code here? Select every one you use." Cursor, Claude Code, Codex, Copilot, Gemini, OpenCode, Junie, Kiro, Windsurf, Cline, Roo Code, Continue, Antigravity, Zed, Amp, DeepSeek, Pi, Jules, Aider. **Recommended:** the app this chat is running in, pre-checked; they may add others. Map the chosen ones to `--target` separated by commas (`cursor,claude`).
+8. Multi-select via `AskQuestion`, not one letter: "Which tools do you use to code here? Select every one you use." Cursor, Claude Code, Codex, Copilot, Gemini, OpenCode, Junie, Kiro, Windsurf, Cline, Roo Code, Continue, Antigravity, Zed, Amp, DeepSeek, Pi, Jules, Aider. **Recommended:** the app this chat is running in, pre-checked; they may add others. Map the chosen ones to `--target` separated by commas (`cursor,claude`).
 
-Summarize the answers in 3 lines and wait for a yes. Then, from the project root, with Node >= 22.6:
+Summarize the answers in 3 lines and wait for a yes (preferably another `AskQuestion`: Yes / Adjust something). Then, from the project root, with Node >= 22.6:
 
 ```bash
 HF="npx --yes git+https://github.com/MarioSQuilantan/harness-factory.git"
